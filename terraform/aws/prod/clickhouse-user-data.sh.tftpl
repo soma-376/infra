@@ -1,0 +1,14 @@
+#!/bin/bash
+set -euxo pipefail
+MOUNT=/data/clickhouse
+mkdir -p "$MOUNT"
+DEV=/dev/xvdb
+if [ ! -b "$DEV" ]; then
+  DEV=$(lsblk -rpno NAME,TYPE,MOUNTPOINT | awk '$2=="disk" && $3=="" {print $1}' | grep -v -E 'nvme0n1$|xvda$' | head -n1)
+fi
+if [ -z "$DEV" ]; then echo "no data device found" >&2; exit 1; fi
+if ! blkid "$DEV"; then mkfs -t xfs "$DEV"; fi
+UUID=$(blkid -s UUID -o value "$DEV")
+grep -q "$UUID" /etc/fstab || echo "UUID=$UUID $MOUNT xfs defaults,nofail 0 2" >> /etc/fstab
+mountpoint -q "$MOUNT" || mount "$MOUNT"
+echo ECS_CLUSTER=${cluster} >> /etc/ecs/ecs.config

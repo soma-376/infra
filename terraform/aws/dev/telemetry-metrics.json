@@ -1,0 +1,56 @@
+{
+  "TelemetryGatewayRejected": {
+    "alarm_name": "soma-376-dev-telemetry-gateway-rejected",
+    "description": "Count of event=telemetry_gateway_rejected log lines in the dev EKS application log group",
+    "pattern": "\"event=telemetry_gateway_rejected\"",
+    "threshold": 50
+  },
+  "TelemetryPublishFailed": {
+    "alarm_name": "soma-376-dev-telemetry-publish-failed",
+    "description": "Count of event=telemetry_publish_failed log lines in the dev EKS application log group",
+    "pattern": "\"event=telemetry_publish_failed\"",
+    "threshold": 1
+  },
+  "TelemetryPermanentFailure": {
+    "alarm_name": "soma-376-dev-telemetry-permanent-failure",
+    "description": "Count of event=telemetry_permanent_failure log lines in the dev EKS application log group",
+    "pattern": "\"event=telemetry_permanent_failure\"",
+    "threshold": 1
+  },
+  "TelemetryRetryExhausted": {
+    "alarm_name": "soma-376-dev-telemetry-retry-exhausted",
+    "description": "Count of event=telemetry_retry_exhausted log lines in the dev EKS application log group",
+    "pattern": "\"event=telemetry_retry_exhausted\"",
+    "threshold": 1
+  },
+  "TelemetryCommitFailed": {
+    "alarm_name": "soma-376-dev-telemetry-commit-failed",
+    "description": "Count of event=telemetry_commit_failed log lines in the dev EKS application log group",
+    "pattern": "\"event=telemetry_commit_failed\"",
+    "threshold": 1
+  },
+  "TelemetryArchiveHandoff": {
+    "alarm_name": "soma-376-dev-telemetry-archive-handoff",
+    "description": "Count of event=telemetry_archive_handoff log lines in the dev EKS application log group",
+    "pattern": "\"event=telemetry_archive_handoff\"",
+    "threshold": 1
+  },
+  "TelemetryBatchWaiting": {
+    "alarm_name": "soma-376-dev-telemetry-batch-waiting",
+    "description": "Count of event=telemetry_batch_waiting log lines in the dev EKS application log group",
+    "pattern": "\"event=telemetry_batch_waiting\"",
+    "threshold": 1
+  },
+  "TelemetryBatchUnexpectedFailure": {
+    "alarm_name": "soma-376-dev-telemetry-batch-unexpected-failure",
+    "description": "Count of event=telemetry_batch_unexpected_failure log lines in the dev EKS application log group",
+    "pattern": "\"event=telemetry_batch_unexpected_failure\"",
+    "threshold": 1
+  },
+  "TelemetryBatchStalled": {
+    "alarm_name": "soma-376-dev-telemetry-batch-stalled",
+    "description": "Count of event=telemetry_batch_stalled log lines in the dev EKS application log group",
+    "pattern": "\"event=telemetry_batch_stalled\"",
+    "threshold": 1
+  }
+}

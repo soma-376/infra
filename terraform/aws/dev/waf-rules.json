@@ -1,0 +1,1821 @@
+[
+  {
+    "Action": {
+      "Block": {}
+    },
+    "Name": "GeoBlock",
+    "Priority": 0,
+    "Statement": {
+      "GeoMatchStatement": {
+        "CountryCodes": [
+          "CN",
+          "RU",
+          "KP",
+          "IR"
+        ]
+      }
+    },
+    "VisibilityConfig": {
+      "CloudWatchMetricsEnabled": true,
+      "MetricName": "GeoBlock",
+      "SampledRequestsEnabled": false
+    }
+  },
+  {
+    "Name": "AmazonIpReputation",
+    "OverrideAction": {
+      "None": {}
+    },
+    "Priority": 10,
+    "Statement": {
+      "ManagedRuleGroupStatement": {
+        "Name": "AWSManagedRulesAmazonIpReputationList",
+        "RuleActionOverrides": [
+          {
+            "ActionToUse": {
+              "Count": {}
+            },
+            "Name": "AWSManagedReconnaissanceList"
+          },
+          {
+            "ActionToUse": {
+              "Count": {}
+            },
+            "Name": "AWSManagedIPDDoSList"
+          }
+        ],
+        "VendorName": "AWS"
+      }
+    },
+    "VisibilityConfig": {
+      "CloudWatchMetricsEnabled": true,
+      "MetricName": "AmazonIpReputation",
+      "SampledRequestsEnabled": false
+    }
+  },
+  {
+    "Name": "AnonymousIpList",
+    "OverrideAction": {
+      "None": {}
+    },
+    "Priority": 20,
+    "Statement": {
+      "ManagedRuleGroupStatement": {
+        "Name": "AWSManagedRulesAnonymousIpList",
+        "RuleActionOverrides": [
+          {
+            "ActionToUse": {
+              "Count": {}
+            },
+            "Name": "AnonymousIPList"
+          },
+          {
+            "ActionToUse": {
+              "Count": {}
+            },
+            "Name": "HostingProviderIPList"
+          }
+        ],
+        "VendorName": "AWS"
+      }
+    },
+    "VisibilityConfig": {
+      "CloudWatchMetricsEnabled": true,
+      "MetricName": "AnonymousIpList",
+      "SampledRequestsEnabled": false
+    }
+  },
+  {
+    "Action": {
+      "Count": {}
+    },
+    "Name": "OtlpRateCount",
+    "Priority": 30,
+    "Statement": {
+      "RateBasedStatement": {
+        "AggregateKeyType": "IP",
+        "EvaluationWindowSec": 300,
+        "Limit": 10000,
+        "ScopeDownStatement": {
+          "OrStatement": {
+            "Statements": [
+              {
+                "ByteMatchStatement": {
+                  "FieldToMatch": {
+                    "UriPath": {}
+                  },
+                  "PositionalConstraint": "EXACTLY",
+                  "SearchString": "/v1/traces",
+                  "TextTransformations": [
+                    {
+                      "Priority": 0,
+                      "Type": "NONE"
+                    }
+                  ]
+                }
+              },
+              {
+                "ByteMatchStatement": {
+                  "FieldToMatch": {
+                    "UriPath": {}
+                  },
+                  "PositionalConstraint": "EXACTLY",
+                  "SearchString": "/v1/metrics",
+                  "TextTransformations": [
+                    {
+                      "Priority": 0,
+                      "Type": "NONE"
+                    }
+                  ]
+                }
+              },
+              {
+                "ByteMatchStatement": {
+                  "FieldToMatch": {
+                    "UriPath": {}
+                  },
+                  "PositionalConstraint": "EXACTLY",
+                  "SearchString": "/v1/logs",
+                  "TextTransformations": [
+                    {
+                      "Priority": 0,
+                      "Type": "NONE"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "VisibilityConfig": {
+      "CloudWatchMetricsEnabled": true,
+      "MetricName": "OtlpRateCount",
+      "SampledRequestsEnabled": false
+    }
+  },
+  {
+    "Action": {
+      "Block": {
+        "CustomResponse": {
+          "ResponseCode": 429,
+          "ResponseHeaders": [
+            {
+              "Name": "Retry-After",
+              "Value": "60"
+            }
+          ]
+        }
+      }
+    },
+    "Name": "EnrollmentRateBlock",
+    "Priority": 40,
+    "Statement": {
+      "RateBasedStatement": {
+        "AggregateKeyType": "IP",
+        "EvaluationWindowSec": 300,
+        "Limit": 300,
+        "ScopeDownStatement": {
+          "OrStatement": {
+            "Statements": [
+              {
+                "ByteMatchStatement": {
+                  "FieldToMatch": {
+                    "UriPath": {}
+                  },
+                  "PositionalConstraint": "EXACTLY",
+                  "SearchString": "/api/v1/enroll",
+                  "TextTransformations": [
+                    {
+                      "Priority": 0,
+                      "Type": "NONE"
+                    }
+                  ]
+                }
+              },
+              {
+                "ByteMatchStatement": {
+                  "FieldToMatch": {
+                    "UriPath": {}
+                  },
+                  "PositionalConstraint": "STARTS_WITH",
+                  "SearchString": "/api/v1/installations/",
+                  "TextTransformations": [
+                    {
+                      "Priority": 0,
+                      "Type": "NONE"
+                    }
+                  ]
+                }
+              },
+              {
+                "ByteMatchStatement": {
+                  "FieldToMatch": {
+                    "UriPath": {}
+                  },
+                  "PositionalConstraint": "STARTS_WITH",
+                  "SearchString": "/api/v1/invitations",
+                  "TextTransformations": [
+                    {
+                      "Priority": 0,
+                      "Type": "NONE"
+                    }
+                  ]
+                }
+              },
+              {
+                "ByteMatchStatement": {
+                  "FieldToMatch": {
+                    "UriPath": {}
+                  },
+                  "PositionalConstraint": "EXACTLY",
+                  "SearchString": "/unix",
+                  "TextTransformations": [
+                    {
+                      "Priority": 0,
+                      "Type": "URL_DECODE"
+                    }
+                  ]
+                }
+              },
+              {
+                "ByteMatchStatement": {
+                  "FieldToMatch": {
+                    "UriPath": {}
+                  },
+                  "PositionalConstraint": "EXACTLY",
+                  "SearchString": "/windows",
+                  "TextTransformations": [
+                    {
+                      "Priority": 0,
+                      "Type": "URL_DECODE"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "VisibilityConfig": {
+      "CloudWatchMetricsEnabled": true,
+      "MetricName": "EnrollmentRateBlock",
+      "SampledRequestsEnabled": false
+    }
+  },
+  {
+    "Action": {
+      "Block": {
+        "CustomResponse": {
+          "ResponseCode": 429,
+          "ResponseHeaders": [
+            {
+              "Name": "Retry-After",
+              "Value": "60"
+            }
+          ]
+        }
+      }
+    },
+    "Name": "RemainingRateBlock",
+    "Priority": 50,
+    "Statement": {
+      "RateBasedStatement": {
+        "AggregateKeyType": "IP",
+        "EvaluationWindowSec": 300,
+        "Limit": 1000,
+        "ScopeDownStatement": {
+          "NotStatement": {
+            "Statement": {
+              "OrStatement": {
+                "Statements": [
+                  {
+                    "ByteMatchStatement": {
+                      "FieldToMatch": {
+                        "UriPath": {}
+                      },
+                      "PositionalConstraint": "EXACTLY",
+                      "SearchString": "/v1/traces",
+                      "TextTransformations": [
+                        {
+                          "Priority": 0,
+                          "Type": "NONE"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "ByteMatchStatement": {
+                      "FieldToMatch": {
+                        "UriPath": {}
+                      },
+                      "PositionalConstraint": "EXACTLY",
+                      "SearchString": "/v1/metrics",
+                      "TextTransformations": [
+                        {
+                          "Priority": 0,
+                          "Type": "NONE"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "ByteMatchStatement": {
+                      "FieldToMatch": {
+                        "UriPath": {}
+                      },
+                      "PositionalConstraint": "EXACTLY",
+                      "SearchString": "/v1/logs",
+                      "TextTransformations": [
+                        {
+                          "Priority": 0,
+                          "Type": "NONE"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "ByteMatchStatement": {
+                      "FieldToMatch": {
+                        "UriPath": {}
+                      },
+                      "PositionalConstraint": "EXACTLY",
+                      "SearchString": "/api/v1/enroll",
+                      "TextTransformations": [
+                        {
+                          "Priority": 0,
+                          "Type": "NONE"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "ByteMatchStatement": {
+                      "FieldToMatch": {
+                        "UriPath": {}
+                      },
+                      "PositionalConstraint": "STARTS_WITH",
+                      "SearchString": "/api/v1/installations/",
+                      "TextTransformations": [
+                        {
+                          "Priority": 0,
+                          "Type": "NONE"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "ByteMatchStatement": {
+                      "FieldToMatch": {
+                        "UriPath": {}
+                      },
+                      "PositionalConstraint": "STARTS_WITH",
+                      "SearchString": "/api/v1/invitations",
+                      "TextTransformations": [
+                        {
+                          "Priority": 0,
+                          "Type": "NONE"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "ByteMatchStatement": {
+                      "FieldToMatch": {
+                        "UriPath": {}
+                      },
+                      "PositionalConstraint": "EXACTLY",
+                      "SearchString": "/unix",
+                      "TextTransformations": [
+                        {
+                          "Priority": 0,
+                          "Type": "URL_DECODE"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "ByteMatchStatement": {
+                      "FieldToMatch": {
+                        "UriPath": {}
+                      },
+                      "PositionalConstraint": "EXACTLY",
+                      "SearchString": "/windows",
+                      "TextTransformations": [
+                        {
+                          "Priority": 0,
+                          "Type": "URL_DECODE"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "VisibilityConfig": {
+      "CloudWatchMetricsEnabled": true,
+      "MetricName": "RemainingRateBlock",
+      "SampledRequestsEnabled": false
+    }
+  },
+  {
+    "Name": "CommonRules",
+    "OverrideAction": {
+      "None": {}
+    },
+    "Priority": 60,
+    "Statement": {
+      "ManagedRuleGroupStatement": {
+        "Name": "AWSManagedRulesCommonRuleSet",
+        "RuleActionOverrides": [
+          {
+            "ActionToUse": {
+              "Count": {}
+            },
+            "Name": "NoUserAgent_HEADER"
+          },
+          {
+            "ActionToUse": {
+              "Count": {}
+            },
+            "Name": "SizeRestrictions_QUERYSTRING"
+          },
+          {
+            "ActionToUse": {
+              "Count": {}
+            },
+            "Name": "SizeRestrictions_Cookie_HEADER"
+          },
+          {
+            "ActionToUse": {
+              "Count": {}
+            },
+            "Name": "SizeRestrictions_BODY"
+          },
+          {
+            "ActionToUse": {
+              "Count": {}
+            },
+            "Name": "SizeRestrictions_URIPATH"
+          },
+          {
+            "ActionToUse": {
+              "Count": {}
+            },
+            "Name": "EC2MetaDataSSRF_BODY"
+          },
+          {
+            "ActionToUse": {
+              "Count": {}
+            },
+            "Name": "GenericLFI_BODY"
+          },
+          {
+            "ActionToUse": {
+              "Count": {}
+            },
+            "Name": "GenericRFI_BODY"
+          },
+          {
+            "ActionToUse": {
+              "Count": {}
+            },
+            "Name": "CrossSiteScripting_BODY"
+          },
+          {
+            "ActionToUse": {
+              "Count": {}
+            },
+            "Name": "EC2MetaDataSSRF_QUERYARGUMENTS"
+          },
+          {
+            "ActionToUse": {
+              "Count": {}
+            },
+            "Name": "GenericLFI_QUERYARGUMENTS"
+          },
+          {
+            "ActionToUse": {
+              "Count": {}
+            },
+            "Name": "RestrictedExtensions_QUERYARGUMENTS"
+          },
+          {
+            "ActionToUse": {
+              "Count": {}
+            },
+            "Name": "GenericRFI_QUERYARGUMENTS"
+          },
+          {
+            "ActionToUse": {
+              "Count": {}
+            },
+            "Name": "CrossSiteScripting_QUERYARGUMENTS"
+          },
+          {
+            "ActionToUse": {
+              "Count": {}
+            },
+            "Name": "RestrictedExtensions_URIPATH"
+          }
+        ],
+        "VendorName": "AWS",
+        "Version": "Version_1.23"
+      }
+    },
+    "VisibilityConfig": {
+      "CloudWatchMetricsEnabled": true,
+      "MetricName": "CommonRules",
+      "SampledRequestsEnabled": false
+    }
+  },
+  {
+    "Name": "KnownBadInputs",
+    "OverrideAction": {
+      "None": {}
+    },
+    "Priority": 70,
+    "Statement": {
+      "ManagedRuleGroupStatement": {
+        "Name": "AWSManagedRulesKnownBadInputsRuleSet",
+        "RuleActionOverrides": [
+          {
+            "ActionToUse": {
+              "Count": {}
+            },
+            "Name": "JavaDeserializationRCE_BODY"
+          },
+          {
+            "ActionToUse": {
+              "Count": {}
+            },
+            "Name": "Log4JRCE_BODY"
+          },
+          {
+            "ActionToUse": {
+              "Count": {}
+            },
+            "Name": "ReactJSRCE_BODY"
+          },
+          {
+            "ActionToUse": {
+              "Count": {}
+            },
+            "Name": "JavaDeserializationRCE_QUERYSTRING"
+          },
+          {
+            "ActionToUse": {
+              "Count": {}
+            },
+            "Name": "Log4JRCE_QUERYSTRING"
+          }
+        ],
+        "VendorName": "AWS",
+        "Version": "Version_1.26"
+      }
+    },
+    "VisibilityConfig": {
+      "CloudWatchMetricsEnabled": true,
+      "MetricName": "KnownBadInputs",
+      "SampledRequestsEnabled": false
+    }
+  },
+  {
+    "Name": "SqlInjection",
+    "OverrideAction": {
+      "None": {}
+    },
+    "Priority": 80,
+    "Statement": {
+      "ManagedRuleGroupStatement": {
+        "Name": "AWSManagedRulesSQLiRuleSet",
+        "RuleActionOverrides": [
+          {
+            "ActionToUse": {
+              "Count": {}
+            },
+            "Name": "SQLi_BODY"
+          },
+          {
+            "ActionToUse": {
+              "Count": {}
+            },
+            "Name": "SQLiExtendedPatterns_BODY"
+          },
+          {
+            "ActionToUse": {
+              "Count": {}
+            },
+            "Name": "SQLi_QUERYARGUMENTS"
+          },
+          {
+            "ActionToUse": {
+              "Count": {}
+            },
+            "Name": "SQLiExtendedPatterns_QUERYARGUMENTS"
+          }
+        ],
+        "VendorName": "AWS",
+        "Version": "Version_2.4"
+      }
+    },
+    "VisibilityConfig": {
+      "CloudWatchMetricsEnabled": true,
+      "MetricName": "SqlInjection",
+      "SampledRequestsEnabled": false
+    }
+  },
+  {
+    "Action": {
+      "Block": {}
+    },
+    "Name": "AppBodyLabelBlock",
+    "Priority": 90,
+    "Statement": {
+      "AndStatement": {
+        "Statements": [
+          {
+            "OrStatement": {
+              "Statements": [
+                {
+                  "ByteMatchStatement": {
+                    "FieldToMatch": {
+                      "UriPath": {}
+                    },
+                    "PositionalConstraint": "EXACTLY",
+                    "SearchString": "/v1/traces",
+                    "TextTransformations": [
+                      {
+                        "Priority": 0,
+                        "Type": "NONE"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "ByteMatchStatement": {
+                    "FieldToMatch": {
+                      "UriPath": {}
+                    },
+                    "PositionalConstraint": "EXACTLY",
+                    "SearchString": "/v1/metrics",
+                    "TextTransformations": [
+                      {
+                        "Priority": 0,
+                        "Type": "NONE"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "ByteMatchStatement": {
+                    "FieldToMatch": {
+                      "UriPath": {}
+                    },
+                    "PositionalConstraint": "EXACTLY",
+                    "SearchString": "/v1/logs",
+                    "TextTransformations": [
+                      {
+                        "Priority": 0,
+                        "Type": "NONE"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "ByteMatchStatement": {
+                    "FieldToMatch": {
+                      "UriPath": {}
+                    },
+                    "PositionalConstraint": "EXACTLY",
+                    "SearchString": "/api/v1/enroll",
+                    "TextTransformations": [
+                      {
+                        "Priority": 0,
+                        "Type": "NONE"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "ByteMatchStatement": {
+                    "FieldToMatch": {
+                      "UriPath": {}
+                    },
+                    "PositionalConstraint": "STARTS_WITH",
+                    "SearchString": "/api/v1/installations/",
+                    "TextTransformations": [
+                      {
+                        "Priority": 0,
+                        "Type": "NONE"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "ByteMatchStatement": {
+                    "FieldToMatch": {
+                      "UriPath": {}
+                    },
+                    "PositionalConstraint": "STARTS_WITH",
+                    "SearchString": "/api/v1/invitations",
+                    "TextTransformations": [
+                      {
+                        "Priority": 0,
+                        "Type": "NONE"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "ByteMatchStatement": {
+                    "FieldToMatch": {
+                      "UriPath": {}
+                    },
+                    "PositionalConstraint": "STARTS_WITH",
+                    "SearchString": "/api/v1/auth/",
+                    "TextTransformations": [
+                      {
+                        "Priority": 0,
+                        "Type": "NONE"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "ByteMatchStatement": {
+                    "FieldToMatch": {
+                      "UriPath": {}
+                    },
+                    "PositionalConstraint": "EXACTLY",
+                    "SearchString": "/api/v1/manifest",
+                    "TextTransformations": [
+                      {
+                        "Priority": 0,
+                        "Type": "NONE"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "ByteMatchStatement": {
+                    "FieldToMatch": {
+                      "UriPath": {}
+                    },
+                    "PositionalConstraint": "STARTS_WITH",
+                    "SearchString": "/api/v1/organizations/",
+                    "TextTransformations": [
+                      {
+                        "Priority": 0,
+                        "Type": "NONE"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "ByteMatchStatement": {
+                    "FieldToMatch": {
+                      "UriPath": {}
+                    },
+                    "PositionalConstraint": "EXACTLY",
+                    "SearchString": "/api/v1/inquiries",
+                    "TextTransformations": [
+                      {
+                        "Priority": 0,
+                        "Type": "NONE"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "ByteMatchStatement": {
+                    "FieldToMatch": {
+                      "UriPath": {}
+                    },
+                    "PositionalConstraint": "EXACTLY",
+                    "SearchString": "/api/v1/check-updates",
+                    "TextTransformations": [
+                      {
+                        "Priority": 0,
+                        "Type": "NONE"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "ByteMatchStatement": {
+                    "FieldToMatch": {
+                      "UriPath": {}
+                    },
+                    "PositionalConstraint": "EXACTLY",
+                    "SearchString": "/windows",
+                    "TextTransformations": [
+                      {
+                        "Priority": 0,
+                        "Type": "NONE"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "ByteMatchStatement": {
+                    "FieldToMatch": {
+                      "UriPath": {}
+                    },
+                    "PositionalConstraint": "EXACTLY",
+                    "SearchString": "/unix",
+                    "TextTransformations": [
+                      {
+                        "Priority": 0,
+                        "Type": "NONE"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "ByteMatchStatement": {
+                    "FieldToMatch": {
+                      "UriPath": {}
+                    },
+                    "PositionalConstraint": "STARTS_WITH",
+                    "SearchString": "/bin/",
+                    "TextTransformations": [
+                      {
+                        "Priority": 0,
+                        "Type": "NONE"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "ByteMatchStatement": {
+                    "FieldToMatch": {
+                      "UriPath": {}
+                    },
+                    "PositionalConstraint": "EXACTLY",
+                    "SearchString": "/api/v1/vendor-catalog",
+                    "TextTransformations": [
+                      {
+                        "Priority": 0,
+                        "Type": "NONE"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "RegexMatchStatement": {
+                    "FieldToMatch": {
+                      "UriPath": {}
+                    },
+                    "RegexString": "^/api/v1/vendor-catalog/[^/]+/plans$",
+                    "TextTransformations": [
+                      {
+                        "Priority": 0,
+                        "Type": "NONE"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "NotStatement": {
+              "Statement": {
+                "OrStatement": {
+                  "Statements": [
+                    {
+                      "ByteMatchStatement": {
+                        "FieldToMatch": {
+                          "UriPath": {}
+                        },
+                        "PositionalConstraint": "EXACTLY",
+                        "SearchString": "/v1/traces",
+                        "TextTransformations": [
+                          {
+                            "Priority": 0,
+                            "Type": "NONE"
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "ByteMatchStatement": {
+                        "FieldToMatch": {
+                          "UriPath": {}
+                        },
+                        "PositionalConstraint": "EXACTLY",
+                        "SearchString": "/v1/metrics",
+                        "TextTransformations": [
+                          {
+                            "Priority": 0,
+                            "Type": "NONE"
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "ByteMatchStatement": {
+                        "FieldToMatch": {
+                          "UriPath": {}
+                        },
+                        "PositionalConstraint": "EXACTLY",
+                        "SearchString": "/v1/logs",
+                        "TextTransformations": [
+                          {
+                            "Priority": 0,
+                            "Type": "NONE"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "OrStatement": {
+              "Statements": [
+                {
+                  "LabelMatchStatement": {
+                    "Key": "awswaf:managed:aws:core-rule-set:GenericLFI_Body",
+                    "Scope": "LABEL"
+                  }
+                },
+                {
+                  "LabelMatchStatement": {
+                    "Key": "awswaf:managed:aws:core-rule-set:CrossSiteScripting_Body",
+                    "Scope": "LABEL"
+                  }
+                },
+                {
+                  "LabelMatchStatement": {
+                    "Key": "awswaf:managed:aws:known-bad-inputs:JavaDeserializationRCE_Body",
+                    "Scope": "LABEL"
+                  }
+                },
+                {
+                  "LabelMatchStatement": {
+                    "Key": "awswaf:managed:aws:known-bad-inputs:Log4JRCE_Body",
+                    "Scope": "LABEL"
+                  }
+                },
+                {
+                  "LabelMatchStatement": {
+                    "Key": "awswaf:managed:aws:known-bad-inputs:ReactJSRCE_Body",
+                    "Scope": "LABEL"
+                  }
+                },
+                {
+                  "LabelMatchStatement": {
+                    "Key": "awswaf:managed:aws:sql-database:SQLi_Body",
+                    "Scope": "LABEL"
+                  }
+                },
+                {
+                  "LabelMatchStatement": {
+                    "Key": "awswaf:managed:aws:sql-database:SQLiExtendedPatterns_Body",
+                    "Scope": "LABEL"
+                  }
+                },
+                {
+                  "AndStatement": {
+                    "Statements": [
+                      {
+                        "OrStatement": {
+                          "Statements": [
+                            {
+                              "LabelMatchStatement": {
+                                "Key": "awswaf:managed:aws:core-rule-set:EC2MetaDataSSRF_Body",
+                                "Scope": "LABEL"
+                              }
+                            },
+                            {
+                              "LabelMatchStatement": {
+                                "Key": "awswaf:managed:aws:core-rule-set:GenericRFI_Body",
+                                "Scope": "LABEL"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "NotStatement": {
+                          "Statement": {
+                            "AndStatement": {
+                              "Statements": [
+                                {
+                                  "OrStatement": {
+                                    "Statements": [
+                                      {
+                                        "AndStatement": {
+                                          "Statements": [
+                                            {
+                                              "ByteMatchStatement": {
+                                                "FieldToMatch": {
+                                                  "UriPath": {}
+                                                },
+                                                "PositionalConstraint": "EXACTLY",
+                                                "SearchString": "/api/v1/auth/cli/token",
+                                                "TextTransformations": [
+                                                  {
+                                                    "Priority": 0,
+                                                    "Type": "NONE"
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            {
+                                              "RegexMatchStatement": {
+                                                "FieldToMatch": {
+                                                  "Body": {
+                                                    "OversizeHandling": "NO_MATCH"
+                                                  }
+                                                },
+                                                "RegexString": "(?:\\{|,)[ \\t\\r\\n]*\"redirect_uri\"[ \\t\\r\\n]*:[ \\t\\r\\n]*\"http://(?:127\\.0\\.0\\.1|\\[::1\\]):0*(?:[1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5])/callback\"[ \\t\\r\\n]*(?:,|\\})",
+                                                "TextTransformations": [
+                                                  {
+                                                    "Priority": 0,
+                                                    "Type": "NONE"
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      {
+                                        "AndStatement": {
+                                          "Statements": [
+                                            {
+                                              "ByteMatchStatement": {
+                                                "FieldToMatch": {
+                                                  "UriPath": {}
+                                                },
+                                                "PositionalConstraint": "EXACTLY",
+                                                "SearchString": "/api/v1/auth/token",
+                                                "TextTransformations": [
+                                                  {
+                                                    "Priority": 0,
+                                                    "Type": "NONE"
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            {
+                                              "RegexMatchStatement": {
+                                                "FieldToMatch": {
+                                                  "Body": {
+                                                    "OversizeHandling": "NO_MATCH"
+                                                  }
+                                                },
+                                                "RegexString": "(?:\\{|,)[ \\t\\r\\n]*\"redirect_uri\"[ \\t\\r\\n]*:[ \\t\\r\\n]*\"http://localhost:3000/auth/callback\"[ \\t\\r\\n]*(?:,|\\})",
+                                                "TextTransformations": [
+                                                  {
+                                                    "Priority": 0,
+                                                    "Type": "NONE"
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                {
+                                  "ByteMatchStatement": {
+                                    "FieldToMatch": {
+                                      "Method": {}
+                                    },
+                                    "PositionalConstraint": "EXACTLY",
+                                    "SearchString": "POST",
+                                    "TextTransformations": [
+                                      {
+                                        "Priority": 0,
+                                        "Type": "NONE"
+                                      }
+                                    ]
+                                  }
+                                },
+                                {
+                                  "RegexMatchStatement": {
+                                    "FieldToMatch": {
+                                      "SingleHeader": {
+                                        "Name": "content-type"
+                                      }
+                                    },
+                                    "RegexString": "\\Aapplication/json(?:[ \\t]*;[ \\t]*charset=utf-8)?\\z",
+                                    "TextTransformations": [
+                                      {
+                                        "Priority": 0,
+                                        "Type": "LOWERCASE"
+                                      }
+                                    ]
+                                  }
+                                },
+                                {
+                                  "SizeConstraintStatement": {
+                                    "ComparisonOperator": "LE",
+                                    "FieldToMatch": {
+                                      "Body": {
+                                        "OversizeHandling": "NO_MATCH"
+                                      }
+                                    },
+                                    "Size": 1024,
+                                    "TextTransformations": [
+                                      {
+                                        "Priority": 0,
+                                        "Type": "NONE"
+                                      }
+                                    ]
+                                  }
+                                },
+                                {
+                                  "RegexMatchStatement": {
+                                    "FieldToMatch": {
+                                      "Body": {
+                                        "OversizeHandling": "NO_MATCH"
+                                      }
+                                    },
+                                    "RegexString": "\\A[ \\t\\r\\n]*\\{[ \\t\\r\\n]*\"[a-z_]+\"[ \\t\\r\\n]*:[ \\t\\r\\n]*\"[A-Za-z0-9._~:/\\[\\]-]+\"[ \\t\\r\\n]*(?:,[ \\t\\r\\n]*\"[a-z_]+\"[ \\t\\r\\n]*:[ \\t\\r\\n]*\"[A-Za-z0-9._~:/\\[\\]-]+\"[ \\t\\r\\n]*){2}\\}[ \\t\\r\\n]*\\z",
+                                    "TextTransformations": [
+                                      {
+                                        "Priority": 0,
+                                        "Type": "NONE"
+                                      }
+                                    ]
+                                  }
+                                },
+                                {
+                                  "RegexMatchStatement": {
+                                    "FieldToMatch": {
+                                      "Body": {
+                                        "OversizeHandling": "NO_MATCH"
+                                      }
+                                    },
+                                    "RegexString": "(?:\\{|,)[ \\t\\r\\n]*\"code\"[ \\t\\r\\n]*:[ \\t\\r\\n]*\"uac_[A-Za-z0-9_-]{43}\"[ \\t\\r\\n]*(?:,|\\})",
+                                    "TextTransformations": [
+                                      {
+                                        "Priority": 0,
+                                        "Type": "NONE"
+                                      }
+                                    ]
+                                  }
+                                },
+                                {
+                                  "RegexMatchStatement": {
+                                    "FieldToMatch": {
+                                      "Body": {
+                                        "OversizeHandling": "NO_MATCH"
+                                      }
+                                    },
+                                    "RegexString": "(?:\\{|,)[ \\t\\r\\n]*\"code_verifier\"[ \\t\\r\\n]*:[ \\t\\r\\n]*\"[A-Za-z0-9._~-]{43,128}\"[ \\t\\r\\n]*(?:,|\\})",
+                                    "TextTransformations": [
+                                      {
+                                        "Priority": 0,
+                                        "Type": "NONE"
+                                      }
+                                    ]
+                                  }
+                                },
+                                {
+                                  "RegexMatchStatement": {
+                                    "FieldToMatch": {
+                                      "Body": {
+                                        "OversizeHandling": "NO_MATCH"
+                                      }
+                                    },
+                                    "RegexString": "(?:\\{|,)[ \\t\\r\\n]*\"redirect_uri\"[ \\t\\r\\n]*:[ \\t\\r\\n]*\"[A-Za-z0-9.:/\\[\\]]{1,256}\"[ \\t\\r\\n]*(?:,|\\})",
+                                    "TextTransformations": [
+                                      {
+                                        "Priority": 0,
+                                        "Type": "NONE"
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "VisibilityConfig": {
+      "CloudWatchMetricsEnabled": true,
+      "MetricName": "AppBodyLabelBlock",
+      "SampledRequestsEnabled": false
+    }
+  },
+  {
+    "Action": {
+      "Block": {}
+    },
+    "Name": "AppQueryLabelBlock",
+    "Priority": 100,
+    "Statement": {
+      "AndStatement": {
+        "Statements": [
+          {
+            "OrStatement": {
+              "Statements": [
+                {
+                  "ByteMatchStatement": {
+                    "FieldToMatch": {
+                      "UriPath": {}
+                    },
+                    "PositionalConstraint": "EXACTLY",
+                    "SearchString": "/v1/traces",
+                    "TextTransformations": [
+                      {
+                        "Priority": 0,
+                        "Type": "NONE"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "ByteMatchStatement": {
+                    "FieldToMatch": {
+                      "UriPath": {}
+                    },
+                    "PositionalConstraint": "EXACTLY",
+                    "SearchString": "/v1/metrics",
+                    "TextTransformations": [
+                      {
+                        "Priority": 0,
+                        "Type": "NONE"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "ByteMatchStatement": {
+                    "FieldToMatch": {
+                      "UriPath": {}
+                    },
+                    "PositionalConstraint": "EXACTLY",
+                    "SearchString": "/v1/logs",
+                    "TextTransformations": [
+                      {
+                        "Priority": 0,
+                        "Type": "NONE"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "ByteMatchStatement": {
+                    "FieldToMatch": {
+                      "UriPath": {}
+                    },
+                    "PositionalConstraint": "EXACTLY",
+                    "SearchString": "/api/v1/enroll",
+                    "TextTransformations": [
+                      {
+                        "Priority": 0,
+                        "Type": "NONE"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "ByteMatchStatement": {
+                    "FieldToMatch": {
+                      "UriPath": {}
+                    },
+                    "PositionalConstraint": "STARTS_WITH",
+                    "SearchString": "/api/v1/installations/",
+                    "TextTransformations": [
+                      {
+                        "Priority": 0,
+                        "Type": "NONE"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "ByteMatchStatement": {
+                    "FieldToMatch": {
+                      "UriPath": {}
+                    },
+                    "PositionalConstraint": "STARTS_WITH",
+                    "SearchString": "/api/v1/invitations",
+                    "TextTransformations": [
+                      {
+                        "Priority": 0,
+                        "Type": "NONE"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "ByteMatchStatement": {
+                    "FieldToMatch": {
+                      "UriPath": {}
+                    },
+                    "PositionalConstraint": "STARTS_WITH",
+                    "SearchString": "/api/v1/auth/",
+                    "TextTransformations": [
+                      {
+                        "Priority": 0,
+                        "Type": "NONE"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "ByteMatchStatement": {
+                    "FieldToMatch": {
+                      "UriPath": {}
+                    },
+                    "PositionalConstraint": "EXACTLY",
+                    "SearchString": "/api/v1/manifest",
+                    "TextTransformations": [
+                      {
+                        "Priority": 0,
+                        "Type": "NONE"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "ByteMatchStatement": {
+                    "FieldToMatch": {
+                      "UriPath": {}
+                    },
+                    "PositionalConstraint": "STARTS_WITH",
+                    "SearchString": "/api/v1/organizations/",
+                    "TextTransformations": [
+                      {
+                        "Priority": 0,
+                        "Type": "NONE"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "ByteMatchStatement": {
+                    "FieldToMatch": {
+                      "UriPath": {}
+                    },
+                    "PositionalConstraint": "EXACTLY",
+                    "SearchString": "/api/v1/inquiries",
+                    "TextTransformations": [
+                      {
+                        "Priority": 0,
+                        "Type": "NONE"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "ByteMatchStatement": {
+                    "FieldToMatch": {
+                      "UriPath": {}
+                    },
+                    "PositionalConstraint": "EXACTLY",
+                    "SearchString": "/api/v1/check-updates",
+                    "TextTransformations": [
+                      {
+                        "Priority": 0,
+                        "Type": "NONE"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "ByteMatchStatement": {
+                    "FieldToMatch": {
+                      "UriPath": {}
+                    },
+                    "PositionalConstraint": "EXACTLY",
+                    "SearchString": "/windows",
+                    "TextTransformations": [
+                      {
+                        "Priority": 0,
+                        "Type": "NONE"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "ByteMatchStatement": {
+                    "FieldToMatch": {
+                      "UriPath": {}
+                    },
+                    "PositionalConstraint": "EXACTLY",
+                    "SearchString": "/unix",
+                    "TextTransformations": [
+                      {
+                        "Priority": 0,
+                        "Type": "NONE"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "ByteMatchStatement": {
+                    "FieldToMatch": {
+                      "UriPath": {}
+                    },
+                    "PositionalConstraint": "STARTS_WITH",
+                    "SearchString": "/bin/",
+                    "TextTransformations": [
+                      {
+                        "Priority": 0,
+                        "Type": "NONE"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "ByteMatchStatement": {
+                    "FieldToMatch": {
+                      "UriPath": {}
+                    },
+                    "PositionalConstraint": "EXACTLY",
+                    "SearchString": "/api/v1/vendor-catalog",
+                    "TextTransformations": [
+                      {
+                        "Priority": 0,
+                        "Type": "NONE"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "RegexMatchStatement": {
+                    "FieldToMatch": {
+                      "UriPath": {}
+                    },
+                    "RegexString": "^/api/v1/vendor-catalog/[^/]+/plans$",
+                    "TextTransformations": [
+                      {
+                        "Priority": 0,
+                        "Type": "NONE"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "OrStatement": {
+              "Statements": [
+                {
+                  "LabelMatchStatement": {
+                    "Key": "awswaf:managed:aws:core-rule-set:GenericLFI_QueryArguments",
+                    "Scope": "LABEL"
+                  }
+                },
+                {
+                  "LabelMatchStatement": {
+                    "Key": "awswaf:managed:aws:core-rule-set:RestrictedExtensions_QueryArguments",
+                    "Scope": "LABEL"
+                  }
+                },
+                {
+                  "LabelMatchStatement": {
+                    "Key": "awswaf:managed:aws:core-rule-set:CrossSiteScripting_QueryArguments",
+                    "Scope": "LABEL"
+                  }
+                },
+                {
+                  "LabelMatchStatement": {
+                    "Key": "awswaf:managed:aws:known-bad-inputs:JavaDeserializationRCE_QueryString",
+                    "Scope": "LABEL"
+                  }
+                },
+                {
+                  "LabelMatchStatement": {
+                    "Key": "awswaf:managed:aws:known-bad-inputs:Log4JRCE_QueryString",
+                    "Scope": "LABEL"
+                  }
+                },
+                {
+                  "LabelMatchStatement": {
+                    "Key": "awswaf:managed:aws:sql-database:SQLi_QueryArguments",
+                    "Scope": "LABEL"
+                  }
+                },
+                {
+                  "LabelMatchStatement": {
+                    "Key": "awswaf:managed:aws:sql-database:SQLiExtendedPatterns_QueryArguments",
+                    "Scope": "LABEL"
+                  }
+                },
+                {
+                  "AndStatement": {
+                    "Statements": [
+                      {
+                        "OrStatement": {
+                          "Statements": [
+                            {
+                              "LabelMatchStatement": {
+                                "Key": "awswaf:managed:aws:core-rule-set:EC2MetaDataSSRF_QueryArguments",
+                                "Scope": "LABEL"
+                              }
+                            },
+                            {
+                              "LabelMatchStatement": {
+                                "Key": "awswaf:managed:aws:core-rule-set:GenericRFI_QueryArguments",
+                                "Scope": "LABEL"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "NotStatement": {
+                          "Statement": {
+                            "AndStatement": {
+                              "Statements": [
+                                {
+                                  "ByteMatchStatement": {
+                                    "FieldToMatch": {
+                                      "UriPath": {}
+                                    },
+                                    "PositionalConstraint": "EXACTLY",
+                                    "SearchString": "/api/v1/auth/oidc/authorize",
+                                    "TextTransformations": [
+                                      {
+                                        "Priority": 0,
+                                        "Type": "NONE"
+                                      }
+                                    ]
+                                  }
+                                },
+                                {
+                                  "ByteMatchStatement": {
+                                    "FieldToMatch": {
+                                      "Method": {}
+                                    },
+                                    "PositionalConstraint": "EXACTLY",
+                                    "SearchString": "GET",
+                                    "TextTransformations": [
+                                      {
+                                        "Priority": 0,
+                                        "Type": "NONE"
+                                      }
+                                    ]
+                                  }
+                                },
+                                {
+                                  "NotStatement": {
+                                    "Statement": {
+                                      "ByteMatchStatement": {
+                                        "FieldToMatch": {
+                                          "QueryString": {}
+                                        },
+                                        "PositionalConstraint": "CONTAINS",
+                                        "SearchString": "%26",
+                                        "TextTransformations": [
+                                          {
+                                            "Priority": 0,
+                                            "Type": "NONE"
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  }
+                                },
+                                {
+                                  "RegexMatchStatement": {
+                                    "FieldToMatch": {
+                                      "QueryString": {}
+                                    },
+                                    "RegexString": "(?:\\A|&)tenant_id=[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}(?:&|\\z)",
+                                    "TextTransformations": [
+                                      {
+                                        "Priority": 0,
+                                        "Type": "URL_DECODE"
+                                      }
+                                    ]
+                                  }
+                                },
+                                {
+                                  "RegexMatchStatement": {
+                                    "FieldToMatch": {
+                                      "QueryString": {}
+                                    },
+                                    "RegexString": "(?:\\A|&)redirect_uri=(?:http://(?:127\\.0\\.0\\.1|\\[::1\\]):0*(?:[1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5])/callback|http://localhost:3000/auth/callback)(?:&|\\z)",
+                                    "TextTransformations": [
+                                      {
+                                        "Priority": 0,
+                                        "Type": "URL_DECODE"
+                                      }
+                                    ]
+                                  }
+                                },
+                                {
+                                  "SizeConstraintStatement": {
+                                    "ComparisonOperator": "LE",
+                                    "FieldToMatch": {
+                                      "SingleQueryArgument": {
+                                        "Name": "redirect_uri"
+                                      }
+                                    },
+                                    "Size": 256,
+                                    "TextTransformations": [
+                                      {
+                                        "Priority": 0,
+                                        "Type": "URL_DECODE"
+                                      }
+                                    ]
+                                  }
+                                },
+                                {
+                                  "RegexMatchStatement": {
+                                    "FieldToMatch": {
+                                      "QueryString": {}
+                                    },
+                                    "RegexString": "(?:\\A|&)state=[A-Za-z0-9._~-]{16,256}(?:&|\\z)",
+                                    "TextTransformations": [
+                                      {
+                                        "Priority": 0,
+                                        "Type": "URL_DECODE"
+                                      }
+                                    ]
+                                  }
+                                },
+                                {
+                                  "RegexMatchStatement": {
+                                    "FieldToMatch": {
+                                      "QueryString": {}
+                                    },
+                                    "RegexString": "(?:\\A|&)code_challenge=[A-Za-z0-9_-]{43}(?:&|\\z)",
+                                    "TextTransformations": [
+                                      {
+                                        "Priority": 0,
+                                        "Type": "URL_DECODE"
+                                      }
+                                    ]
+                                  }
+                                },
+                                {
+                                  "RegexMatchStatement": {
+                                    "FieldToMatch": {
+                                      "QueryString": {}
+                                    },
+                                    "RegexString": "(?:\\A|&)code_challenge_method=S256(?:&|\\z)",
+                                    "TextTransformations": [
+                                      {
+                                        "Priority": 0,
+                                        "Type": "URL_DECODE"
+                                      }
+                                    ]
+                                  }
+                                },
+                                {
+                                  "OrStatement": {
+                                    "Statements": [
+                                      {
+                                        "RegexMatchStatement": {
+                                          "FieldToMatch": {
+                                            "QueryString": {}
+                                          },
+                                          "RegexString": "\\A(?:[a-z_]+=[^&]*&){4}[a-z_]+=[^&]*\\z",
+                                          "TextTransformations": [
+                                            {
+                                              "Priority": 0,
+                                              "Type": "URL_DECODE"
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      {
+                                        "AndStatement": {
+                                          "Statements": [
+                                            {
+                                              "RegexMatchStatement": {
+                                                "FieldToMatch": {
+                                                  "QueryString": {}
+                                                },
+                                                "RegexString": "\\A(?:[a-z_]+=[^&]*&){5}[a-z_]+=[^&]*\\z",
+                                                "TextTransformations": [
+                                                  {
+                                                    "Priority": 0,
+                                                    "Type": "URL_DECODE"
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            {
+                                              "RegexMatchStatement": {
+                                                "FieldToMatch": {
+                                                  "QueryString": {}
+                                                },
+                                                "RegexString": "(?:\\A|&)login_hint=[A-Za-z0-9._+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,63}(?:&|\\z)",
+                                                "TextTransformations": [
+                                                  {
+                                                    "Priority": 0,
+                                                    "Type": "URL_DECODE"
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            {
+                                              "SizeConstraintStatement": {
+                                                "ComparisonOperator": "LE",
+                                                "FieldToMatch": {
+                                                  "SingleQueryArgument": {
+                                                    "Name": "login_hint"
+                                                  }
+                                                },
+                                                "Size": 254,
+                                                "TextTransformations": [
+                                                  {
+                                                    "Priority": 0,
+                                                    "Type": "URL_DECODE"
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "VisibilityConfig": {
+      "CloudWatchMetricsEnabled": true,
+      "MetricName": "AppQueryLabelBlock",
+      "SampledRequestsEnabled": false
+    }
+  },
+  {
+    "Action": {
+      "Block": {}
+    },
+    "Name": "RestrictedExtensionsOutsideBinBlock",
+    "Priority": 110,
+    "Statement": {
+      "AndStatement": {
+        "Statements": [
+          {
+            "LabelMatchStatement": {
+              "Key": "awswaf:managed:aws:core-rule-set:RestrictedExtensions_URIPath",
+              "Scope": "LABEL"
+            }
+          },
+          {
+            "NotStatement": {
+              "Statement": {
+                "ByteMatchStatement": {
+                  "FieldToMatch": {
+                    "UriPath": {}
+                  },
+                  "PositionalConstraint": "STARTS_WITH",
+                  "SearchString": "/bin/",
+                  "TextTransformations": [
+                    {
+                      "Priority": 0,
+                      "Type": "NONE"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "VisibilityConfig": {
+      "CloudWatchMetricsEnabled": true,
+      "MetricName": "RestrictedExtensionsOutsideBinBlock",
+      "SampledRequestsEnabled": false
+    }
+  }
+]
