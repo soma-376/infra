@@ -177,3 +177,10 @@ generated/
 !helm/observability/otel-platform/charts/opentelemetry-collector-0.175.1.tgz
 # 개발자별 외부 skill 링크는 Argo Git checkout의 경계를 벗어나므로 추적하지 않는다.
 /.agents/skills
+
+# PROJ-348 검증용 로컬 Terraform 산출물
+/terraform/aws/**/.terraform/
+/terraform/aws/**/*.tfstate*
+/terraform/aws/**/*.tfplan
+/terraform/aws/**/.terraform.tfstate.lock.info
+/terraform/aws/**/crash*.log

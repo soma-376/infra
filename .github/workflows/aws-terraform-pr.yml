@@ -1,0 +1,59 @@
+name: AWS Terraform PR
+
+on:
+  pull_request:
+    branches: [develop]
+    paths:
+      - 'terraform/aws/**'
+      - 'bin/infra.ts'
+      - 'cdk.json'
+      - 'config/dev/**'
+      - 'helm/**'
+      - 'lib/**'
+      - 'profiles/perf/**'
+      - 'scripts/eks-values.mjs'
+      - 'test/**'
+      - 'package*.json'
+      - '.github/workflows/aws-terraform-pr.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aws-terraform-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+          cache: npm
+      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3
+        with:
+          terraform_version: 1.13.5
+          terraform_wrapper: false
+      - run: npm ci
+      - run: npm run build
+      - name: 고정 Helm 준비
+        run: |
+          mkdir -p "$RUNNER_TEMP/helm"
+          cd "$RUNNER_TEMP/helm"
+          curl --fail --silent --show-error --location --retry 3 \
+            https://get.helm.sh/helm-v3.22.0-linux-amd64.tar.gz \
+            -o helm-v3.22.0-linux-amd64.tar.gz
+          echo '1e4ab49e429626cf6c6958d914248b78c9730803c2751b87627e171dc800e7bb  helm-v3.22.0-linux-amd64.tar.gz' | sha256sum --check
+          tar -xzf helm-v3.22.0-linux-amd64.tar.gz
+          echo "HELM_BIN=$RUNNER_TEMP/helm/linux-amd64/helm" >> "$GITHUB_ENV"
+      - name: CDK·values 계약 회귀 검증
+        run: >-
+          npm test -- --runInBand test/dev test/prod test/perf test/cicd
+          test/scripts/eks-values.test.ts test/scripts/validate-generated-values.test.ts
+          test/scripts/dev-db-tunnel.test.ts test/scripts/dev-kafka-offsets.test.ts
+      - run: bash terraform/aws/check.sh
